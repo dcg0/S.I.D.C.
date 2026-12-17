@@ -1,0 +1,641 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SIDC - Servicios Integrales Cázares</title>
+    <!-- Fuentes Corporativas de Alto Impacto -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Montserrat:wght@700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.1/build/qrcode.min.js"></script>
+    <style>
+        :root { 
+            --azul-industrial: #0047ab; 
+            --azul-premium: #1e88e5; 
+            --azul-brillante: #4fc3f7;
+            --borde-acero: rgba(255, 255, 255, 0.07);
+            --borde-luz: rgba(0, 153, 61, 0.25);
+            --fondo-obscuro: #090a0a;
+            --fondo-gradiente: radial-gradient(circle at 50% 20%, #121413 0%, #080909 100%);
+            --glass: rgba(20, 22, 22, 0.65);
+            --cromo: linear-gradient(135deg, #e6e6e6 0%, #ffffff 30%, #b3b3b3 70%, #8c8c8c 100%);
+        }
+        
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        html { scroll-behavior: smooth; font-family: 'Inter', sans-serif; background-color: var(--fondo-obscuro); }
+        
+        body { 
+            background: var(--fondo-gradiente); 
+            color: #f0f5f3; 
+            overflow-x: hidden;
+            line-height: 1.6;
+        }
+        
+        /* Red de Ingeniería Dinámica */
+        #particulas { position: fixed; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 0; opacity: 0.35; }
+        
+        .cabecera { 
+            background: rgba(9, 10, 10, 0.95); 
+            backdrop-filter: blur(25px); 
+            -webkit-backdrop-filter: blur(25px);
+            padding: 15px 20px; 
+            border-bottom: 1px solid var(--borde-acero); 
+            position: sticky; 
+            top: 0; 
+            z-index: 1000; 
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            box-shadow: 0 4px 30px rgba(0, 0, 0, 0.5);
+        }
+        .cabecera img { max-height: 120px; width: auto; object-fit: contain; transition: transform 0.3s ease; }
+        .cabecera img:hover { transform: scale(1.05); }
+        
+        /* Portada con fondo personalizado */
+        .portada { 
+            width: 100%; 
+            min-height: 85vh; 
+            position: relative; 
+            z-index: 1; 
+            display: flex; 
+            flex-direction: column; 
+            justify-content: center; 
+            align-items: center; 
+            overflow: hidden; 
+            padding: 60px 20px;
+        }
+        .portada-img { 
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%; 
+            object-fit: cover; object-position: center center; 
+            z-index: -2; filter: brightness(0.25) contrast(1.1);
+        } 
+        .sombra { 
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%; 
+            background: linear-gradient(to bottom, transparent 40%, var(--fondo-obscuro) 95%),
+                        radial-gradient(circle at 50% 50%, transparent 20%, var(--fondo-obscuro) 100%); 
+            z-index: -1; 
+        }
+        .portada-texto { text-align: center; max-width: 980px; animation: fadeInUp 1.2s ease-out; z-index: 2; }
+        
+        @keyframes fadeInUp { 
+            from { opacity: 0; transform: translateY(30px); } 
+            to { opacity: 1; transform: translateY(0); } 
+        }
+
+        .portada h1 { 
+            font-family: 'Montserrat', sans-serif; 
+            font-size: clamp(2.2rem, 6vw, 4.2rem); 
+            color: #ffffff; 
+            margin-bottom: 18px; 
+            font-weight: 800; 
+            letter-spacing: -0.5px;
+            line-height: 1.2;
+            text-shadow: 0 4px 20px rgba(0,0,0,0.8);
+        }
+        .portada h1 span {
+            background: linear-gradient(120deg, #ffffff 35%, var(--azul-brillante));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .portada p { 
+            font-size: clamp(1.05rem, 2.4vw, 1.3rem); 
+            color: #cbd5e1; 
+            margin-bottom: 35px; 
+            max-width: 800px; 
+            margin-left: auto; margin-right: auto;
+            font-weight: 300;
+            text-shadow: 0 2px 10px rgba(0,0,0,0.6);
+        }
+        
+        .contenedor { max-width: 1280px; margin: 0 auto; padding: 60px 24px; position: relative; z-index: 1; }
+        
+        .revelar { opacity: 0; transform: translateY(40px); transition: all 0.85s cubic-bezier(0.16, 1, 0.3, 1); }
+        .revelar.activo { opacity: 1; transform: translateY(0); }
+
+        .titulo-seccion { text-align: center; margin-bottom: 60px; }
+        .titulo-seccion h2 { 
+            font-family: 'Montserrat', sans-serif;
+            font-size: clamp(2rem, 4vw, 2.8rem); 
+            font-weight: 700; 
+            color: #ffffff; 
+            margin-bottom: 15px; 
+        }
+        .titulo-seccion h2 span { color: var(--azul-premium); }
+        .titulo-seccion p { color: #94a3b8; max-width: 650px; margin: 0 auto; font-size: 1rem; }
+        
+        /* Grid Industrial y Tarjetas */
+        .grid-industrial { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 30px; }
+        
+        .tarjeta-tecnica { 
+            background: var(--glass); 
+            border: 1px solid var(--borde-acero); 
+            border-radius: 14px; 
+            overflow: hidden; 
+            transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.4s ease, box-shadow 0.4s ease; 
+            backdrop-filter: blur(12px); 
+            -webkit-backdrop-filter: blur(12px);
+            position: relative;
+        }
+        .tarjeta-tecnica::before {
+            content: ''; position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            background: radial-gradient(800px circle at var(--mouse-x, 0px) var(--mouse-y, 0px), rgba(0, 230, 92, 0.06), transparent 40%);
+            z-index: 3; pointer-events: none;
+        }
+        .tarjeta-tecnica:hover { 
+            border-color: var(--azul-premium); 
+            transform: translateY(-6px); 
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.5), 0 0 30px rgba(0, 153, 61, 0.15); 
+        }
+        
+        .tarjeta-img-wrap { width: 100%; height: 240px; overflow: hidden; position: relative; border-bottom: 1px solid var(--borde-acero); }
+        .tarjeta-img { width: 100%; height: 100%; object-fit: cover; filter: saturate(0.9) brightness(0.9); transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1); }
+        .tarjeta-tecnica:hover .tarjeta-img { transform: scale(1.05); filter: saturate(1) brightness(1); }
+        
+        .tarjeta-cuerpo { padding: 30px; position: relative; z-index: 4; }
+        .tarjeta-tecnica h3 { 
+            font-family: 'Montserrat', sans-serif;
+            color: #ffffff; font-size: 1.25rem; font-weight: 700; margin-bottom: 12px; 
+            display: flex; align-items: center; gap: 10px;
+        }
+        .tarjeta-tecnica h3 i { color: var(--azul-premium); font-size: 1.1rem; }
+        .tarjeta-tecnica p { color: #94a3b8; line-height: 1.6; font-size: 0.95rem; font-weight: 300; }
+        
+        /* Manifiesto Corporativo */
+        .manifiesto-ingenieria { 
+            background: linear-gradient(135deg, rgba(0, 102, 41, 0.12) 0%, rgba(10, 11, 11, 0.8) 100%); 
+            border: 1px solid var(--borde-luz); 
+            border-radius: 20px; 
+            padding: 50px 30px; 
+            text-align: center; 
+            margin: 70px 0; 
+            box-shadow: 0 15px 35px rgba(0,0,0,0.3);
+            backdrop-filter: blur(10px);
+        }
+        .manifiesto-ingenieria h2 { font-family: 'Montserrat', sans-serif; color: #fff; font-size: 1.8rem; font-weight: 700; margin-bottom: 20px; }
+        .manifiesto-ingenieria p { color: #cbd5e1; line-height: 1.8; max-width: 950px; margin: 0 auto; font-size: 1.05rem; font-weight: 300; }
+        
+        /* Botones */
+        .btn { 
+            background: var(--azul-industrial); 
+            color: #ffffff; 
+            padding: 14px 32px; 
+            border-radius: 6px; 
+            text-decoration: none; 
+            font-weight: 600; 
+            font-size: 0.9rem;
+            letter-spacing: 0.5px; 
+            transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1); 
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            margin: 6px; 
+            border: 1px solid rgba(255,255,255,0.05); 
+            cursor: pointer; 
+        }
+        .btn:hover { background: var(--azul-premium); box-shadow: 0 0 30px rgba(30,136,229,0.4); transform: translateY(-2px); }
+        .btn-borde { background: transparent; border: 1px solid rgba(255,255,255,0.2); color: #fff; }
+        .btn-borde:hover { background: rgba(255,255,255,0.05); border-color: #ffffff; box-shadow: none; }
+        .btn-wsp { background: #1ebe58; }
+        .btn-wsp:hover { background: #17a64b; box-shadow: 0 0 30px rgba(30,190,88,0.4); }
+        .btn-mail { background: #24292e; border: 1px solid var(--borde-acero); }
+        .btn-mail:hover { background: #333a42; box-shadow: 0 0 25px rgba(255,255,255,0.1); border-color: rgba(255,255,255,0.3); }
+        
+        /* Ubicación */
+        .mapa-global { margin-top: 60px; text-align: center; }
+        .mapa-global h2 { font-family: 'Montserrat', sans-serif; font-size: 1.8rem; margin-bottom: 30px; }
+        .mapa-contenedor { border-radius: 16px; overflow: hidden; border: 1px solid var(--borde-acero); margin-bottom: 25px; box-shadow: 0 20px 50px rgba(0,0,0,0.5); }
+        .mapa-contenedor iframe { width: 100%; height: 400px; border: none; display: block; filter: grayscale(40%) invert(92%) hue-rotate(110deg) brightness(95%) contrast(90%); }
+        .mapa-global p { color: #94a3b8; font-size: 1rem; margin-top: 15px; font-weight: 300; }
+        
+        /* Sección QR Final */
+        .seccion-qr-final { 
+            text-align: center; 
+            margin-top: 80px; 
+            padding: 60px 24px; 
+            background: linear-gradient(135deg, rgba(0, 71, 171, 0.08) 0%, rgba(10, 11, 11, 0.6) 100%); 
+            border: 1px solid var(--borde-luz); 
+            border-radius: 20px; 
+            box-shadow: 0 15px 35px rgba(0,0,0,0.3);
+            backdrop-filter: blur(10px);
+        }
+        .seccion-qr-final h2 { 
+            font-family: 'Montserrat', sans-serif; 
+            color: #fff; 
+            font-size: 1.8rem; 
+            font-weight: 700; 
+            margin-bottom: 15px; 
+        }
+        .seccion-qr-final p { 
+            color: #cbd5e1; 
+            font-size: 1.05rem; 
+            margin-bottom: 30px; 
+            font-weight: 300; 
+        }
+        .qr-container { 
+            display: flex; 
+            justify-content: center; 
+            align-items: center; 
+            margin: 40px 0; 
+        }
+        .qr-container img { 
+            max-width: 300px; 
+            width: 100%; 
+            height: auto; 
+            border-radius: 12px; 
+            box-shadow: 0 10px 30px rgba(0, 71, 171, 0.3); 
+            transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .qr-container img:hover { 
+            transform: scale(1.05); 
+            box-shadow: 0 15px 40px rgba(0, 71, 171, 0.5);
+        }
+        
+        /* Footer */
+        .pie { background: #050606; border-top: 1px solid var(--borde-acero); padding: 50px 24px; text-align: center; position: relative; z-index: 1; }
+        .pie p { color: #64748b; font-size: 0.85rem; margin-bottom: 6px; font-weight: 300; }
+        .pie p.copyright { color: #475569; margin-top: 15px; font-size: 0.8rem; }
+
+        /* Panel Flotante */
+        .botones-flotantes { 
+            position: fixed; bottom: 25px; left: 50%; transform: translateX(-50%);
+            display: flex; flex-direction: row; align-items: center; gap: 10px; z-index: 9999; 
+            background: rgba(14, 16, 16, 0.85);
+            border: 1px solid var(--borde-acero); padding: 8px 14px; border-radius: 14px;
+            backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+            box-shadow: 0 25px 60px rgba(0, 0, 0, 0.85);
+            max-width: 92vw; overflow-x: auto; scrollbar-width: none;
+        }
+        .botones-flotantes::-webkit-scrollbar { display: none; }
+
+        .btn-flotante { 
+            height: 40px; padding: 0 16px; border-radius: 8px; 
+            display: flex; align-items: center; justify-content: center; gap: 8px;
+            color: #0f1110 !important; font-family: 'Inter', sans-serif; font-size: 12px; font-weight: 600;
+            letter-spacing: 0.3px; text-decoration: none; background: var(--cromo);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.3); transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+            border: 1px solid #a6a6a6; cursor: pointer; white-space: nowrap;
+        }
+        .btn-flotante i { font-size: 14px; }
+        .btn-flotante span { display: inline; }
+
+        .btn-flotante:hover, .btn-flotante.seccion-activa { 
+            transform: translateY(-3px); 
+            border-color: var(--azul-brillante); 
+            box-shadow: 0 6px 20px rgba(0, 230, 92, 0.5);
+            background: #ffffff;
+        }
+        
+        /* Modal QR */
+        .ventana-qr { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(5,6,6,0.92); backdrop-filter: blur(10px); z-index: 10000; align-items: center; justify-content: center; }
+        .contenido-qr { background: #0d0f0f; border: 1px solid var(--borde-acero); border-radius: 20px; padding: 40px 24px; max-width: 400px; width: 100%; text-align: center; position: relative; box-shadow: 0 20px 50px rgba(0,0,0,0.8); }
+        .cerrar-qr { position: absolute; top: 15px; right: 20px; color: #64748b; font-size: 26px; cursor: pointer; transition: color 0.2s; }
+        .cerrar-qr:hover { color: var(--azul-brillante); }
+        #codigo-qr { margin: 25px auto; padding: 15px; background: #fff; border-radius: 12px; display: inline-block; }
+        .url-qr { color: var(--azul-premium); font-size: 0.85rem; word-break: break-all; font-weight: 400; display: none; }
+
+        /* Llaves cayendo - MEJORADO */
+        .llave-cayendo {
+            position: fixed;
+            top: -100px;
+            left: 50%;
+            width: 80px;
+            height: auto;
+            z-index: 10;
+            pointer-events: none;
+            opacity: 0.7;
+            animation: caerLlave 6s ease-in cubic-bezier(0.5,0,1,0.5) infinite;
+            filter: drop-shadow(0 0 10px rgba(79, 195, 247, 0.4));
+        }
+        @keyframes caerLlave {
+            0% { top: -100px; opacity: 0.7; transform: rotate(0deg); }
+            70% { top: 100vh; opacity: 0.7; transform: rotate(720deg); }
+            85% { opacity: 0.7; }
+            100% { top: 100vh; opacity: 0; transform: rotate(720deg); }
+        }
+
+        @media (max-width: 768px) {
+            .cabecera img { max-height: 90px; }
+            .btn-flotante span { display: none; }
+            .btn-flotante { padding: 0 12px; width: 40px; border-radius: 8px; }
+            .botones-flotantes { bottom: 15px; padding: 6px 10px; gap: 6px; }
+            .qr-container img { max-width: 250px; }
+            .llave-cayendo { width: 60px; }
+        }
+    </style>
+</head>
+<body>
+
+<canvas id="particulas"></canvas>
+
+<header class="cabecera">
+    <!-- Logotipo actualizado - MUCHO MAS GRANDE -->
+    <img src="logo.png" alt="SIDC - Servicios Integrales Cázares">
+</header>
+
+<section class="portada">
+    <!-- Fondo actualizado con la imagen de taller SIDC -->
+    <img src="0010.jpg" alt="Cobertura e Infraestructura SIDC" class="portada-img">
+    <div class="sombra"></div>
+    <div class="portada-texto">
+        <h1>Servicios Integrales <span>Cázares</span></h1>
+        <p>Soluciones técnicas y de ingeniería de alta precisión para el sector industrial, comercial y residencial corporativo. Infraestructura confiable con sede central en Apodaca, Nuevo León.</p>
+        <div style="margin-top: 15px;">
+            <a href="#servicios" class="btn">PORTAFOLIO DE SERVICIOS <i class="fa-solid fa-chevron-down"></i></a>
+            <a href="#contacto" class="btn btn-borde">SOLICITAR COTIZACIÓN</a>
+        </div>
+    </div>
+</section>
+
+<div class="contenedor revelar" id="servicios">
+    <div class="titulo-seccion">
+        <h2>Catálogo de Especialidades <span>Industriales</span></h2>
+        <p>Despliegue operativo y técnico diseñado para cumplir las exigencias normativas y operativas de clientes de alta escala.</p>
+    </div>
+
+    <div class="grid-industrial">
+        <!-- Tarjeta 1: Rigging y Maniobras -->
+        <div class="tarjeta-tecnica">
+            <div class="tarjeta-img-wrap">
+                <img src="0001.jpg" alt="Rigging y Maniobras" class="tarjeta-img">
+            </div>
+            <div class="tarjeta-cuerpo">
+                <h3><i class="fa-solid fa-weight-hanging"></i> Rigging y Maniobras</h3>
+                <p>Movimiento, elevación, nivelación y anclaje técnico de maquinaria pesada bajo estrictos estándares de seguridad estructural.</p>
+            </div>
+        </div>
+        
+        <!-- Tarjeta 2: Estructuras de Almacenamiento -->
+        <div class="tarjeta-tecnica">
+            <div class="tarjeta-img-wrap">
+                <img src="0003.jpg" alt="Estructuras de Almacenamiento" class="tarjeta-img">
+            </div>
+            <div class="tarjeta-cuerpo">
+                <h3><i class="fa-solid fa-cubes"></i> Estructuras de Almacenamiento</h3>
+                <p>Diseño, armado e instalación de racks técnicos mecánicos, estructuras metálicas pesadas y sistemas de logística interna.</p>
+            </div>
+        </div>
+
+        <!-- Tarjeta 3: Sistemas de Izaje Fijos -->
+        <div class="tarjeta-tecnica">
+            <div class="tarjeta-img-wrap">
+                <img src="0004.jpg" alt="Sistemas de Izaje Fijos" class="tarjeta-img">
+            </div>
+            <div class="tarjeta-cuerpo">
+                <h3><i class="fa-solid fa-dolly"></i> Sistemas de Izaje Fijos</h3>
+                <p>Montaje, calibración e ingeniería de grúas pórtico, estructuras polipasto y brazos de carga para estaciones de ensamble continuo.</p>
+            </div>
+        </div>
+
+        <!-- Tarjeta 4: Mantenimiento Logístico -->
+        <div class="tarjeta-tecnica">
+            <div class="tarjeta-img-wrap">
+                <img src="0007.jpg" alt="Mantenimiento Logístico" class="tarjeta-img">
+            </div>
+            <div class="tarjeta-cuerpo">
+                <h3><i class="fa-solid fa-gears"></i> Mantenimiento Logístico</h3>
+                <p>Soporte preventivo y correctivo a líneas de rodillos transportadores, bandas automáticas y sistemas de distribución de flujo masivo.</p>
+            </div>
+        </div>
+
+        <!-- Tarjeta 5: Soporte Aeroportuario -->
+        <div class="tarjeta-tecnica">
+            <div class="tarjeta-img-wrap">
+                <img src="0009.jpg" alt="Soporte Aeroportuario" class="tarjeta-img">
+            </div>
+            <div class="tarjeta-cuerpo">
+                <h3><i class="fa-solid fa-plane-up"></i> Soporte industrial</h3>
+                <p>Mantenimiento a infraestructura crítica senalaminetos estructuras carros tranportadores, pasillos de abordaje y soporte de activos en rampa logística.</p>
+            </div>
+        </div>
+
+        <!-- Tarjeta 6: Pailería Especializada -->
+        <div class="tarjeta-tecnica">
+            <div class="tarjeta-img-wrap">
+                <img src="0006.jpg" alt="Pailería Especializada" class="tarjeta-img">
+            </div>
+            <div class="tarjeta-cuerpo">
+                <h3><i class="fa-solid fa-fire"></i> Pailería Especializada Soldadura</h3>
+                <p>Procesos metalmecánicos avanzados de corte Soldadura Y Acabados ,trazo y soldadura de alta resistencia para aleaciones estructurales todo tipo de materiales.</p>
+            </div>
+        </div>
+
+        <!-- Tarjeta 7: Estaciones Ergonómicas -->
+        <div class="tarjeta-tecnica">
+            <div class="tarjeta-img-wrap">
+                <img src="0002.jpg" alt="Estaciones Ergonómicas" class="tarjeta-img">
+            </div>
+            <div class="tarjeta-cuerpo">
+                <h3><i class="fa-solid fa-wrench"></i> Estaciones Ergonómicas</h3>
+                <p>Construcción a medida de bancos de trabajo modulares en perfilería de aluminio estructural con accesorios lógicos organizadores materiales varian segun sus requerimientos.</p>
+            </div>
+        </div>
+
+        <!-- Tarjeta 8: Manufactura y Precisión -->
+        <div class="tarjeta-tecnica">
+            <div class="tarjeta-img-wrap">
+                <img src="0005.jpg" alt="Manufactura y Precisión" class="tarjeta-img">
+            </div>
+            <div class="tarjeta-cuerpo">
+                <h3><i class="fa-solid fa-screwdriver-wrench"></i> Manufactura y Precisión</h3>
+                <p>Fabricación y maquinado de piezas con tolerancias estrictas mediante operaciones especializadas en Tornos Fresadoras CNC torneado y rectificado.</p>
+            </div>
+        </div>
+
+        <!-- Tarjeta 9: Tableros de Control Eléctrico -->
+        <div class="tarjeta-tecnica">
+            <div class="tarjeta-img-wrap">
+                <img src="0008.jpg" alt="Tableros de Control Eléctrico" class="tarjeta-img">
+            </div>
+            <div class="tarjeta-cuerpo">
+                <h3><i class="fa-solid fa-bolt"></i> Tableros de Control Eléctrico</h3>
+                <p>Integración, cableado e ingeniería de consolas de automatización industrial, sistemas PLC placas de desarrollo esp arduino rapsberry pi entre otras y gabinetes de distribución.</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="manifiesto-ingenieria revelar">
+        <h2>Ingeniería y Cumplimiento Normativo</h2>
+        <p>Garantizamos el éxito de cada intervención mediante personal capacitado, instrumental de precisión y apego riguroso a los estándares de seguridad industrial vigentes en Nuevo León y todo México.</p>
+    </div>
+
+    <div class="mapa-global revelar" id="contacto">
+        <h2>Ubicación Operativa</h2>
+        <div class="mapa-contenedor">
+            <iframe src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3591.4646738221143!2d-100.19010412371973!3d25.7882583078426!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x86629555c0000001%3A0x1234567890abcdef!2sCalle%205%20de%20Mayo%20510%2C%20Apodaca%2C%20Nuevo%20Le%C3%B3n!5e0!3m2!1ses!2smx!4v1234567890"></iframe>
+        </div>
+        <p><i class="fa-solid fa-location-dot" style="color:var(--azul-premium);"></i> Calle 5 de Mayo N° 510, Colonia Centro, Apodaca, Nuevo León, C.P. 66600</p>
+        <div style="margin-top: 30px;">
+            <a href="https://wa.me/528116710029?text=Hola,%20solicito%20la%20apertura%20de%20una%20cotizacion%20formal%20de%20proyecto" target="_blank" class="btn btn-wsp"><i class="fa-solid fa-file-invoice"></i> SOLICITAR COTIZACIÓN</a>
+            <a href="mailto:daniel.cazares@outlook.com" class="btn btn-mail"><i class="fa-solid fa-envelope"></i> ENVIAR CORREO</a>
+        </div>
+    </div>
+
+    <!-- NUEVA SECCIÓN: QR AZUL AL FINAL -->
+    <div class="seccion-qr-final revelar">
+        <h2>Escanea Nuestro Código QR <span style="color: var(--azul-premium);">Corporativo</span></h2>
+        <p>Accede a toda nuestra información, portafolio y datos de contacto de manera rápida y segura</p>
+        <div class="qr-container">
+            <img src="qr_fondo_negro.png" alt="Código QR Corporativo SIDC" title="Escanea para más información">
+        </div>
+        <p style="color: #94a3b8; font-size: 0.95rem; margin-top: 20px;">
+            <i class="fa-solid fa-mobile" style="color:var(--azul-premium); margin-right: 8px;"></i>
+            Escanea con tu dispositivo móvil para acceder a nuestras credenciales corporativas
+        </p>
+    </div>
+</div>
+
+<footer class="pie">
+    <p>SIDC - Servicios Integrales Cázares | División Corporativa e Industrial</p>
+    <p>Centro Operativo: Apodaca, Nuevo León. Cobertura Logística Global.</p>
+    <p class="copyright">© 2026 Servicios Integrales Cázares. Todos los derechos reservados.</p>
+</footer>
+
+<!-- Panel Flotante de Enlaces -->
+<div class="botones-flotantes">
+    <a href="#servicios" id="lnk-servicios" class="btn-flotante" title="Ver Especialidades"><i class="fa-solid fa-gears"></i><span>SERVICIOS</span></a>
+    <a href="#contacto" id="lnk-contacto" class="btn-flotante" title="Ubicación y Enlaces"><i class="fa-solid fa-location-dot"></i><span>CONTACTO</span></a>
+    <a href="mailto:daniel.cazares.garza@outlook.com" class="btn-flotante" title="Enviar Correo"><i class="fa-solid fa-envelope"></i><span>E-MAIL</span></a>
+    <a href="https://wa.me/528116710029?text=Hola,%20solicito%20atencion%20corporativa" target="_blank" class="btn-flotante" title="Canal Directo de WhatsApp"><i class="fa-brands fa-whatsapp"></i><span>WHATSAPP</span></a>
+    <a href="https://www.facebook.com/share/1BdNBZeigh/" target="_blank" class="btn-flotante" title="Enlace Facebook"><i class="fa-brands fa-facebook-f"></i><span>FACEBOOK</span></a>
+    <a href="https://www.instagram.com/emotion_systems?igsh=NzlxeXRzdXY5NTJp" target="_blank" class="btn-flotante" title="Portafolio Instagram"><i class="fa-brands fa-instagram"></i><span>INSTAGRAM</span></a>
+</div>
+
+<div class="ventana-qr" id="ventanaQR">
+    <div class="contenido-qr">
+        <span class="cerrar-qr" onclick="cerrarQR()">×</span>
+        <h3 style="color:#fff; font-family:'Montserrat', sans-serif; text-transform:uppercase; margin-bottom:12px; font-size:1.1rem; letter-spacing:0.5px;">Enlace Corporativo</h3>
+        <p style="color:#94a3b8; font-size:0.9rem; margin-bottom:15px; font-weight:300;">Escanee el código de transferencia para sincronizar la plataforma con dispositivos móviles.</p>
+        <div id="codigo-qr"></div>
+        <div class="url-qr" id="urlPagina"></div>
+    </div>
+</div>
+
+<!-- LLAVES CAYENDO -->
+<img src="llaves.png" class="llave-cayendo" alt="Llaves animadas">
+
+<script>
+// 1. Iluminación Interactiva en Tarjetas
+document.querySelectorAll('.tarjeta-tecnica').forEach(tarjeta => {
+    tarjeta.addEventListener('mousemove', e => {
+        const rect = tarjeta.getBoundingClientRect();
+        const x = e.clientX - rect.left;
+        const y = e.clientY - rect.top;
+        tarjeta.style.setProperty('--mouse-x', `${x}px`);
+        tarjeta.style.setProperty('--mouse-y', `${y}px`);
+    });
+});
+
+// 2. Canvas de Nodos Dinámicos
+const canvas = document.getElementById('particulas');
+const ctx = canvas.getContext('2d');
+let nodos = [];
+let mouseX = 0, mouseY = 0;
+
+function resize() { canvas.width = window.innerWidth; canvas.height = window.innerHeight; }
+window.addEventListener('resize', resize); 
+window.addEventListener('mousemove', e => { mouseX = e.clientX; mouseY = e.clientY; });
+resize();
+
+class Nodo {
+    constructor() {
+        this.x = Math.random() * canvas.width;
+        this.y = Math.random() * canvas.height;
+        this.vx = (Math.random() - 0.5) * 0.35;
+        this.vy = (Math.random() - 0.5) * 0.35;
+        this.radio = Math.random() * 1.5 + 1;
+    }
+    update() {
+        this.x += this.vx; this.y += this.vy;
+        let dx = mouseX - this.x;
+        let dy = mouseY - this.y;
+        let distMouse = Math.sqrt(dx * dx + dy * dy);
+        if (distMouse < 120) {
+            this.x -= dx * 0.02;
+            this.y -= dy * 0.02;
+        }
+        if (this.x < 0 || this.x > canvas.width) this.vx *= -1;
+        if (this.y < 0 || this.y > canvas.height) this.vy *= -1;
+    }
+    draw() {
+        ctx.beginPath();
+        ctx.arc(this.x, this.y, this.radio, 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(0, 230, 92, 0.5)';
+        ctx.fill();
+    }
+}
+
+for(let i = 0; i < 45; i++) nodos.push(new Nodo());
+
+function animar() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    for(let i = 0; i < nodos.length; i++) {
+        nodos[i].update();
+        nodos[i].draw();
+        for(let j = i + 1; j < nodos.length; j++) {
+            const dx = nodos[i].x - nodos[j].x;
+            const dy = nodos[i].y - nodos[j].y;
+            const dist = Math.sqrt(dx * dx + dy * dy);
+            if(dist < 110) {
+                ctx.beginPath();
+                ctx.moveTo(nodos[i].x, nodos[i].y);
+                ctx.lineTo(nodos[j].x, nodos[j].y);
+                ctx.strokeStyle = `rgba(0, 153, 61, ${0.12 * (1 - dist/110)})`;
+                ctx.lineWidth = 0.6;
+                ctx.stroke();
+            }
+        }
+    }
+    requestAnimationFrame(animar);
+}
+animar();
+
+// 3. Scroll Reveal y Tracking de Menú Activo
+const elementosARevelar = document.querySelectorAll('.revelar');
+const btnServicios = document.getElementById('lnk-servicios');
+const btnContacto = document.getElementById('lnk-contacto');
+const secServicios = document.getElementById('servicios');
+const secContacto = document.getElementById('contacto');
+
+function manejarScroll() {
+    const scrollTop = window.scrollY;
+    const alturaVentana = window.innerHeight;
+
+    elementosARevelar.forEach(el => {
+        const topElemento = el.getBoundingClientRect().top + scrollTop;
+        if (scrollTop + (alturaVentana * 0.85) > topElemento) {
+            el.classList.add('activo');
+        }
+    });
+
+    if (secContacto && secServicios) {
+        const topContacto = secContacto.getBoundingClientRect().top + scrollTop - 200;
+        const topServicios = secServicios.getBoundingClientRect().top + scrollTop - 200;
+
+        if (scrollTop >= topContacto) {
+            btnContacto.classList.add('seccion-activa');
+            btnServicios.classList.remove('seccion-activa');
+        } else if (scrollTop >= topServicios) {
+            btnServicios.classList.add('seccion-activa');
+            btnContacto.classList.remove('seccion-activa');
+        } else {
+            btnServicios.classList.remove('seccion-activa');
+            btnContacto.classList.remove('seccion-activa');
+        }
+    }
+}
+window.addEventListener('scroll', manejarScroll);
+window.addEventListener('load', manejarScroll);
+
+// 4. Módulo Automático del Código QR
+const urlActual = window.location.href;
+document.getElementById('urlPagina').textContent = urlActual;
+QRCode.toCanvas(document.getElementById('codigo-qr'), urlActual, { width: 180, margin: 1, color: { dark: '#0047ab', light: '#ffffff' } });
+
+function abrirQR() { document.getElementById('ventanaQR').style.display = 'flex'; }
+function cerrarQR() { document.getElementById('ventanaQR').style.display = 'none'; }
+document.getElementById('ventanaQR').addEventListener('click', e => { if(e.target.id === 'ventanaQR') cerrarQR(); });
+</script>
+</body>
+</html>
